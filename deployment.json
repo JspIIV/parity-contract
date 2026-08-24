@@ -1,0 +1,10 @@
+{
+  "name": "Parity",
+  "contract": "parity.py",
+  "class": "Parity",
+  "address": "0xcFA1e4f929b5658F96994D25FA1b846A8d7b44c4",
+  "network": "GenLayer Studionet",
+  "rpc": "https://studio.genlayer.com/api",
+  "verified": "Three pairs on chain: different words with the same effect SAME, nearly identical words with half the amount DIFFERENT, and a pair identical once folded settled SAME by the contract without a round.",
+  "note": "Contract only. The browser app lives in https://github.com/JspIIV/parity and is a separate submission."
+}
