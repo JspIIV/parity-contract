@@ -20,8 +20,10 @@ cases = [
     ('{"verdict":"DIFFERENT"}', "DIFFERENT"),
     ('  {"verdict":"same"} ', "SAME"),
     (fenced, "SAME"),
-    ("They are DIFFERENT.", "DIFFERENT"),
-    ("Normally SAME, here DIFFERENT.", "DIFFERENT"),
+    # Prose no longer decides anything, however clear it reads. The route that
+    # recovered these is the route that let "not the same" cache as SAME.
+    ("They are DIFFERENT.", ""),
+    ("Normally SAME, here DIFFERENT.", ""),
     ("", ""),
     ("no verdict in here", ""),
     ('{"verdict":"MAYBE"}', ""),

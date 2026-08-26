@@ -3,7 +3,9 @@
 **Do these two pieces of text say the same thing? Asked once on chain, answered
 for everybody, never answered twice.**
 
-* **Contract:** `0xcFA1e4f929b5658F96994D25FA1b846A8d7b44c4` on GenLayer Studionet
+* **Contract:** `0xCeBef83AA4f80DaE8F7EEA1de514bD15e9082f15` on GenLayer Studionet
+  (supersedes `0xcFA1e4f929b5658F96994D25FA1b846A8d7b44c4`, see
+  [Two boundaries a steward found](#two-boundaries-a-steward-found))
 * Source: [`parity.py`](parity.py) · `python tests/reads_the_verdict.py`
 * Contract only. The browser app that asks about pairs and shows every answer
   lives in [JspIIV/parity](https://github.com/JspIIV/parity) and is a separate
@@ -79,3 +81,33 @@ a fenced sample, which `tests/reads_the_verdict.py` does.
 id 4221 a round that touches `self.<field>` from inside ends
 `FINISHED_WITH_ERROR` every time, and a throw there cannot be caught outside: it
 reverts the whole transaction, so the pair could never be asked about again.
+
+## Two boundaries a steward found
+
+Both were input and output edges rather than reasoning, and both put a wrong
+answer into a cache that other contracts read as settled fact. That is the worst
+place either could have landed.
+
+**Long texts were trimmed, and the trimmed copy was the question.** Inputs over
+1,500 characters were clipped and then fingerprinted, so two texts sharing a long
+opening and disagreeing after it collapsed into one pair. A refund clause ending
+"pay the worker in full" and the same clause ending "refund the client in full"
+were the same cache entry, answered SAME, with no round ever comparing the part
+that differed. Nothing is trimmed now: an over-limit text is refused with both
+lengths, because a limit that silently drops the deciding words is not a limit,
+it is a collision. On chain, that pair comes back
+`{"ok": false, ... "lengths": [1524, 1527]}`.
+
+**A verdict was matched by substring.** Asking whether `SAME` appeared anywhere
+in the field accepted `NOT_THE_SAME`, `SAME_ONLY_IN_PART` and
+`SAMENESS_UNCLEAR`, each of which carries the word and means something else. The
+prose fallback had the same hole one level up: a sentence explaining why two
+texts are not the same contains both words. The comparison is now `==` against
+exactly `SAME` or `DIFFERENT`, and the prose fallback is gone. Recovering a badly
+formatted answer was never worth a route where an explanation could vote. An
+unreadable round costs one repeat; a misread one is cached forever.
+
+`python tests/no_collision.py` covers both: sixteen verdict shapes, twelve of
+which must decide nothing, and the long common-prefix pair, checked to be
+identical for the first 1,500 characters and to still produce different
+fingerprints and different pair keys.

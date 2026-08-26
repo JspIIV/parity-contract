@@ -106,24 +106,24 @@ def _object(raw: str) -> str:
 
 
 def _read_verdict(raw: str) -> str:
-    """The one field, or the empty string when nothing readable came back."""
-    text = _object(raw)
+    """The one field, or the empty string when nothing readable came back.
+
+    The comparison is exact. Asking whether SAME appeared anywhere inside the
+    field authorised anything containing it: NOT_THE_SAME, SAME_ONLY_IN_PART,
+    SAMENESS_UNCLEAR all carry the word and mean the opposite of it. The prose
+    fallback had the same hole one level up, where a sentence explaining why two
+    texts are not the same contains both words. Neither route is worth keeping to
+    recover a badly formatted answer: an unreadable round costs one repeat, and a
+    misread one is cached and inherited by everything downstream.
+    """
     try:
-        obj = json.loads(text)
+        obj = json.loads(_object(raw))
         if isinstance(obj, dict):
-            value = str(obj.get("verdict", "")).upper()
-            if DIFFERENT in value:
-                return DIFFERENT
-            if SAME in value:
-                return SAME
+            value = str(obj.get("verdict", "")).strip().upper()
+            if value == SAME or value == DIFFERENT:
+                return value
     except Exception:
         pass
-    upper = text.upper()
-    # DIFFERENT first: a sentence carrying both words has not established sameness.
-    if DIFFERENT in upper:
-        return DIFFERENT
-    if SAME in upper:
-        return SAME
     return ""
 
 
@@ -184,10 +184,25 @@ class Parity(gl.Contract):
         answer. That is what makes this usable by other contracts: the answer to
         a given pair is a fact about the pair, not about when you asked.
         """
-        a = _clip(first)
-        b = _clip(second)
+        a = str(first).strip()
+        b = str(second).strip()
         if len(a) < 2 or len(b) < 2:
             return json.dumps({"ok": False, "error": "both texts have to say something"})
+
+        # Refused, never trimmed. Clipping to the limit and then keying on the
+        # clipped copy meant two texts sharing a long opening became one
+        # question: "pay 40 USD" and "pay 4000 USD" behind 1500 characters of
+        # shared preamble were cached as SAME without a round ever comparing the
+        # part that differed. A limit that silently drops the deciding words is
+        # not a limit, it is a collision.
+        if len(a) > MAX_TEXT or len(b) > MAX_TEXT:
+            return json.dumps({
+                "ok": False,
+                "error": ("each text has to be %d characters or fewer; nothing is trimmed here, "
+                          "because trimming decides the question by discarding the part that "
+                          "may differ" % MAX_TEXT),
+                "lengths": [len(a), len(b)],
+            })
 
         key = _pair_key(a, b)
         if key in self.answers:
@@ -259,7 +274,13 @@ class Parity(gl.Contract):
     def verdict(self, first: str, second: str) -> str:
         """The answer for a pair, if it has one. Free, and the call other
         contracts should make before opening a round of their own."""
-        key = _pair_key(_clip(first), _clip(second))
+        first, second = str(first).strip(), str(second).strip()
+        if len(first) > MAX_TEXT or len(second) > MAX_TEXT:
+            return json.dumps({
+                "ok": False,
+                "error": "each text has to be %d characters or fewer" % MAX_TEXT,
+            })
+        key = _pair_key(first, second)
         if key not in self.answers:
             return json.dumps({"ok": False, "key": key, "error": "this pair has not been asked"})
         return self.answers[key]

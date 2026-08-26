@@ -2,9 +2,13 @@
   "name": "Parity",
   "contract": "parity.py",
   "class": "Parity",
-  "address": "0xcFA1e4f929b5658F96994D25FA1b846A8d7b44c4",
+  "address": "0xCeBef83AA4f80DaE8F7EEA1de514bD15e9082f15",
   "network": "GenLayer Studionet",
   "rpc": "https://studio.genlayer.com/api",
-  "verified": "Three pairs on chain: different words with the same effect SAME, nearly identical words with half the amount DIFFERENT, and a pair identical once folded settled SAME by the contract without a round.",
-  "note": "Contract only. The browser app lives in https://github.com/JspIIV/parity and is a separate submission."
+  "verified": "Four pairs on chain. Different words with the same effect SAME, nearly identical words with half the amount DIFFERENT, a pair identical once folded settled SAME by the contract without a round, and two texts sharing a 1500 character opening and ending oppositely refused outright at lengths [1524, 1527] rather than being trimmed into one question.",
+  "note": "Contract only. The browser app lives in https://github.com/JspIIV/parity and is a separate submission.",
+  "superseded": {
+    "address": "0xcFA1e4f929b5658F96994D25FA1b846A8d7b44c4",
+    "why": "clipped over long inputs and matched verdicts by substring"
+  }
 }
